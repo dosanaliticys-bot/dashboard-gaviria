@@ -1,0 +1,523 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Dashboard Electoral · Andrés Felipe Gaviria Cano</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap');
+
+:root{
+  --bg:#F7F6F2;--surface:#FFFFFF;--border:#E2E0D8;--border2:#CECAC0;
+  --text:#1A1916;--text2:#6B6860;--text3:#A09D96;
+  --blue:#185FA5;--blue-l:#E6F1FB;--blue-m:#378ADD;
+  --green:#0F6E56;--green-l:#E1F5EE;--green-m:#1D9E75;
+  --amber:#854F0B;--amber-l:#FAEEDA;--amber-m:#BA7517;
+  --red:#A32D2D;--red-l:#FCEBEB;--red-m:#E24B4A;
+  --purple:#3C3489;--purple-l:#EEEDFE;--purple-m:#7F77DD;
+  --coral:#993C1D;--coral-l:#FAECE7;--coral-m:#D85A30;
+  --pink:#993556;--pink-l:#FBEAF0;--pink-m:#D4537E;
+  --teal:#085041;--teal-l:#E1F5EE;--teal-m:#1D9E75;
+  --gray:#5F5E5A;--gray-l:#F1EFE8;--gray-m:#888780;
+  --radius:8px;--radius-lg:12px;
+  --font:'IBM Plex Sans',sans-serif;
+  --mono:'IBM Plex Mono',monospace;
+}
+
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:var(--font);background:var(--bg);color:var(--text);min-height:100vh}
+
+.shell{max-width:900px;margin:0 auto;padding:1.5rem 1rem 3rem}
+
+/* HEADER */
+.header{margin-bottom:1.5rem;padding:1.25rem 1.5rem;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-lg)}
+.header-top{display:flex;align-items:flex-start;gap:12px;margin-bottom:.5rem}
+.avatar{width:44px;height:44px;border-radius:50%;background:var(--blue-l);display:flex;align-items:center;justify-content:center;font-size:15px;font-weight:600;color:var(--blue);flex-shrink:0}
+.header h1{font-size:18px;font-weight:600;color:var(--text);line-height:1.2}
+.header p{font-size:12px;color:var(--text2);margin-top:3px}
+.header-stats{display:flex;gap:1.5rem;padding-top:.75rem;border-top:1px solid var(--border);flex-wrap:wrap}
+.hstat{font-size:12px;color:var(--text2)}.hstat strong{color:var(--text);font-weight:600}
+
+/* TABS */
+.tabs{display:flex;gap:2px;margin-bottom:1.25rem;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:4px}
+.tab{flex:1;font-size:13px;font-family:var(--font);padding:7px 10px;border:none;background:transparent;color:var(--text2);cursor:pointer;border-radius:6px;font-weight:500;transition:all .15s}
+.tab:hover{background:var(--bg);color:var(--text)}
+.tab.active{background:var(--blue);color:#fff}
+
+/* PANES */
+.pane{display:none}.pane.active{display:block}
+
+/* FILTERS */
+.filters{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:1rem;align-items:flex-end}
+.fg{display:flex;flex-direction:column;gap:3px}
+.fg label{font-size:10px;font-weight:600;color:var(--text3);text-transform:uppercase;letter-spacing:.06em}
+select{font-size:12px;font-family:var(--font);padding:6px 10px;border-radius:var(--radius);border:1px solid var(--border);background:var(--surface);color:var(--text);cursor:pointer;outline:none}
+select:focus{border-color:var(--blue-m)}
+.btn{font-size:12px;font-family:var(--font);padding:7px 14px;border-radius:var(--radius);border:1px solid var(--border2);background:transparent;color:var(--text2);cursor:pointer;transition:all .15s}
+.btn:hover{background:var(--bg)}
+
+/* METRICS */
+.metrics{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:1rem}
+.metrics-3{grid-template-columns:repeat(3,1fr)}
+.metric{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:12px 14px}
+.metric-lbl{font-size:10px;font-weight:600;text-transform:uppercase;letter-spacing:.06em;color:var(--text3);margin-bottom:4px}
+.metric-val{font-size:22px;font-weight:600;color:var(--text);line-height:1;font-variant-numeric:tabular-nums}
+.metric-sub{font-size:11px;color:var(--text3);margin-top:3px}
+
+/* GRID */
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:12px}
+
+/* CARDS */
+.card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-lg);padding:14px 16px}
+.card-t{font-size:10px;font-weight:600;text-transform:uppercase;letter-spacing:.07em;color:var(--text3);margin-bottom:12px}
+
+/* TABLE */
+.tw{overflow-y:auto;max-height:260px}
+table{width:100%;border-collapse:collapse;font-size:12px}
+th{font-size:10px;font-weight:600;text-transform:uppercase;letter-spacing:.05em;color:var(--text3);text-align:left;padding:6px 8px;border-bottom:1px solid var(--border);position:sticky;top:0;background:var(--surface)}
+td{padding:6px 8px;border-bottom:1px solid var(--border);color:var(--text)}
+tr:last-child td{border-bottom:none}
+tr:hover td{background:var(--bg)}
+
+/* BADGES */
+.bdg{display:inline-block;font-size:10px;font-weight:600;padding:2px 8px;border-radius:20px;white-space:nowrap}
+
+/* BARS */
+.bar-row{display:flex;align-items:center;gap:7px;margin-bottom:5px}
+.bar-lbl{font-size:11px;color:var(--text2);width:150px;text-align:right;flex-shrink:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bar-track{flex:1;height:12px;background:var(--bg);border-radius:3px;overflow:hidden;border:1px solid var(--border)}
+.bar-fill{height:100%;border-radius:3px}
+.bar-val{font-size:11px;color:var(--text2);min-width:30px;text-align:right;font-variant-numeric:tabular-nums}
+
+/* ALERTS */
+.alert{border-radius:var(--radius);padding:12px 14px;font-size:12px;margin-bottom:12px;line-height:1.7;border:1px solid}
+.alert-blue{background:var(--blue-l);color:#0C447C;border-color:#B5D4F4}
+.alert-amber{background:var(--amber-l);color:var(--amber);border-color:#FAC775}
+.alert-green{background:var(--green-l);color:var(--green);border-color:#9FE1CB}
+
+/* REC CARDS */
+.rec-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px}
+.rec-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-lg);padding:14px 16px}
+.rec-num{font-family:var(--mono);font-size:10px;font-weight:500;color:var(--text3);margin-bottom:6px}
+.rec-title{font-size:13px;font-weight:600;color:var(--text);margin-bottom:6px}
+.rec-body{font-size:12px;color:var(--text2);line-height:1.65}
+
+/* NO DATA */
+.no-data{text-align:center;color:var(--text3);font-size:13px;padding:1.5rem}
+
+/* PIE LEGEND */
+.pie-leg{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px;font-size:11px;color:var(--text2)}
+.pie-leg span{display:flex;align-items:center;gap:4px}
+.pie-dot{width:9px;height:9px;border-radius:2px;flex-shrink:0}
+
+@media(max-width:600px){
+  .metrics{grid-template-columns:1fr 1fr}
+  .metrics-3{grid-template-columns:1fr 1fr}
+  .grid2{grid-template-columns:1fr}
+  .rec-grid{grid-template-columns:1fr}
+  .bar-lbl{width:110px}
+}
+</style>
+</head>
+<body>
+<div class="shell">
+
+<div class="header">
+  <div class="header-top">
+    <div class="avatar">AG</div>
+    <div>
+      <h1>Andrés Felipe Gaviria Cano</h1>
+      <p>Cámara de Representantes · Partido Centro Democrático · Circunscripción Antioquia</p>
+    </div>
+  </div>
+  <div class="header-stats">
+    <div class="hstat">Votos totales: <strong>10.199</strong></div>
+    <div class="hstat">Municipios: <strong>117</strong></div>
+    <div class="hstat">Cédula: <strong>1152204610</strong></div>
+    <div class="hstat">Medellín: <strong>5.441 (53%)</strong></div>
+  </div>
+</div>
+
+<div class="tabs">
+  <button class="tab active" onclick="showTab('antioquia')">🗺 Antioquia</button>
+  <button class="tab" onclick="showTab('medellin')">🏙 Medellín por zonas</button>
+  <button class="tab" onclick="showTab('recomendaciones')">💡 Análisis y recomendaciones</button>
+</div>
+
+<!-- TAB 1: ANTIOQUIA -->
+<div id="pane-antioquia" class="pane active">
+  <div class="filters">
+    <div class="fg"><label>Subregión</label><select id="fSub"><option value="">Todas</option></select></div>
+    <div class="fg"><label>Municipio</label><select id="fMun"><option value="">Todos</option></select></div>
+    <div class="fg"><label>Rango votos</label>
+      <select id="fRango">
+        <option value="">Todos</option><option value="1-10">1–10</option>
+        <option value="11-50">11–50</option><option value="51-200">51–200</option><option value="201+">201+</option>
+      </select>
+    </div>
+    <div class="fg"><label>Ordenar</label>
+      <select id="fOrden">
+        <option value="desc">Mayor votos</option><option value="asc">Menor votos</option><option value="az">A–Z</option>
+      </select>
+    </div>
+    <button class="btn" onclick="resetA()">↺ Limpiar</button>
+  </div>
+
+  <div class="metrics" id="metricsA">
+    <div class="metric"><div class="metric-lbl">Total votos</div><div class="metric-val" id="mTot">0</div><div class="metric-sub">en selección</div></div>
+    <div class="metric"><div class="metric-lbl">Municipios</div><div class="metric-val" id="mMuns">0</div><div class="metric-sub">con votos</div></div>
+    <div class="metric"><div class="metric-lbl">Municipio líder</div><div class="metric-val" id="mLid" style="font-size:14px;padding-top:5px">—</div><div class="metric-sub" id="mLidV"></div></div>
+    <div class="metric"><div class="metric-lbl">Promedio</div><div class="metric-val" id="mProm">0</div><div class="metric-sub">votos/municipio</div></div>
+  </div>
+
+  <div class="grid2">
+    <div class="card"><div class="card-t">Top 10 municipios</div><div id="barA"></div></div>
+    <div class="card">
+      <div class="card-t">Distribución por subregión</div>
+      <div style="position:relative;height:195px"><canvas id="pieA"></canvas></div>
+      <div class="pie-leg" id="legA"></div>
+    </div>
+  </div>
+
+  <div class="card" style="margin-bottom:12px">
+    <div class="card-t">Detalle por municipio</div>
+    <div class="tw">
+      <table><thead><tr><th>Municipio</th><th>Subregión</th><th>Votos</th><th>%</th><th>Rel.</th></tr></thead>
+      <tbody id="tabA"></tbody></table>
+    </div>
+  </div>
+</div>
+
+<!-- TAB 2: MEDELLÍN -->
+<div id="pane-medellin" class="pane">
+  <div class="metrics metrics-3">
+    <div class="metric"><div class="metric-lbl">Votos en Medellín</div><div class="metric-val">5.441</div><div class="metric-sub">53% del total departamental</div></div>
+    <div class="metric"><div class="metric-lbl">Puestos con votos</div><div class="metric-val">240</div><div class="metric-sub">colegios e instituciones</div></div>
+    <div class="metric"><div class="metric-lbl">Puesto líder</div><div class="metric-val" style="font-size:13px;padding-top:5px">Col. Marymount</div><div class="metric-sub">134 votos · El Poblado</div></div>
+  </div>
+  <div class="grid2">
+    <div class="card"><div class="card-t">Top 15 puestos de votación</div><div id="barM"></div></div>
+    <div class="card">
+      <div class="card-t">Votos por zona / comuna</div>
+      <div style="position:relative;height:195px"><canvas id="pieM"></canvas></div>
+      <div class="pie-leg" id="legM"></div>
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-t">Puestos de votación · Medellín</div>
+    <div class="tw">
+      <table><thead><tr><th>Puesto</th><th>Zona / Comuna</th><th>Votos</th><th>%</th></tr></thead>
+      <tbody id="tabM"></tbody></table>
+    </div>
+  </div>
+</div>
+
+<!-- TAB 3: RECOMENDACIONES -->
+<div id="pane-recomendaciones" class="pane">
+  <div class="alert alert-blue">
+    <strong>📊 Diagnóstico general</strong><br>
+    Andrés Felipe Gaviria obtuvo 10.199 votos con presencia en 117 municipios de Antioquia. Su caudal se concentra fuertemente en el Valle de Aburrá (77% del total). Medellín aporta 5.441 votos (53%), siendo Marymount, El Tesoro y zonas del sur y occidente sus principales fortalezas. Este perfil es sólido como base para una candidatura al Concejo de Medellín.
+  </div>
+
+  <div style="font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:.07em;color:var(--text3);margin-bottom:8px">Fortalezas identificadas</div>
+  <div class="rec-grid">
+    <div class="rec-card">
+      <div class="rec-num">FORTALEZA 01</div>
+      <div class="rec-title">Base sólida en el sur de Medellín</div>
+      <div class="rec-body">El Poblado, Envigado, Sabaneta e Itagüí concentran gran parte del caudal. Marymount (134), EAFIT (92), El Tesoro (82) y San Diego (80) reflejan un electorado de estrato medio-alto con perfil uribista consolidado que ya lo vota.</div>
+    </div>
+    <div class="rec-card">
+      <div class="rec-num">FORTALEZA 02</div>
+      <div class="rec-title">Cobertura subregional amplia</div>
+      <div class="rec-body">Presencia en 117 municipios de Antioquia construye imagen de candidato departamental. Oriente (Rionegro 283, Marinilla 113, Carmen de Viboral 92) y Norte son sus segundos bloques más fuertes.</div>
+    </div>
+    <div class="rec-card">
+      <div class="rec-num">FORTALEZA 03</div>
+      <div class="rec-title">Votación en universidades y centros técnicos</div>
+      <div class="rec-body">EAFIT (92), UPB (58), U. de Medellín (41), Politécnico (64) e ITM (38) muestran capital en sectores académicos y profesionales jóvenes, segmento clave para ampliar base en el concejo.</div>
+    </div>
+    <div class="rec-card">
+      <div class="rec-num">FORTALEZA 04</div>
+      <div class="rec-title">Oriente antioqueño en crecimiento</div>
+      <div class="rec-body">Rionegro, Marinilla, Carmen de Viboral, Guarne y La Ceja representan un bloque robusto con alto potencial de crecimiento. Muchos de sus votantes trabajan y estudian en Medellín.</div>
+    </div>
+  </div>
+
+  <div class="alert alert-amber">
+    <strong>⚠ Zonas de oportunidad en Medellín</strong><br>
+    Las comunas populares del norte y noroccidente (Doce de Octubre, Robledo alto, Castilla, Manrique, Popular, Santa Cruz) muestran puntajes bajos. Son zonas de alta densidad electoral donde el partido tiene espacio real de penetración con presencia territorial.
+  </div>
+
+  <div style="font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:.07em;color:var(--text3);margin-bottom:8px;margin-top:4px">Hoja de ruta hacia el Concejo de Medellín 2027</div>
+  <div class="rec-grid">
+    <div class="rec-card">
+      <div class="rec-num">PASO 01 · 2025–2026</div>
+      <div class="rec-title">Consolidar la base sur</div>
+      <div class="rec-body">Mantener contacto permanente con votantes de El Poblado, Laureles, Belén y Envigado. Crear grupos de liderazgo barriales, participar en JAC y eventos comunitarios. Mínimo 2 eventos mensuales por zona.</div>
+    </div>
+    <div class="rec-card">
+      <div class="rec-num">PASO 02 · 2026</div>
+      <div class="rec-title">Penetrar el norte y noroccidente</div>
+      <div class="rec-body">Diseñar agenda social en Castilla, Robledo, Doce de Octubre y Manrique. Alianzas con líderes comunales y parroquiales. El concejo se gana con presencia en comunas de alta densidad que hoy lo conocen poco.</div>
+    </div>
+    <div class="rec-card">
+      <div class="rec-num">PASO 03 · PERMANENTE</div>
+      <div class="rec-title">Estrategia digital y de imagen</div>
+      <div class="rec-body">Fortalecer redes sociales con contenido local: denuncias de problemas de barrio, obras, seguridad. Publicar gestión en Cámara como prueba de capacidad institucional. Construir marca personal en Medellín.</div>
+    </div>
+    <div class="rec-card">
+      <div class="rec-num">PASO 04 · 2026–2027</div>
+      <div class="rec-title">Visibilidad institucional</div>
+      <div class="rec-body">Tramitar proyectos en Cámara que impacten a Medellín (movilidad, seguridad, empleo juvenil). Cada logro debe comunicarse en medios locales. Postular al Concejo en 2027 con programa específico de ciudad.</div>
+    </div>
+    <div class="rec-card">
+      <div class="rec-num">PASO 05 · 2026–2027</div>
+      <div class="rec-title">Red de testigos y logística electoral</div>
+      <div class="rec-body">Con 240 puestos en Medellín, se necesita al menos 1 testigo por mesa en puestos clave. Identificar y capacitar red de voluntarios por comuna. Un concejal en Medellín necesita entre 3.500 y 6.000 votos.</div>
+    </div>
+    <div class="rec-card">
+      <div class="rec-num">PASO 06 · 2025–2027</div>
+      <div class="rec-title">Activar el oriente antioqueño</div>
+      <div class="rec-body">Rionegro, Marinilla, Carmen de Viboral y La Ceja tienen alta movilidad hacia Medellín. Esta red puede activarse para el concejo con mínimo esfuerzo adicional, ampliando el umbral de seguridad.</div>
+    </div>
+  </div>
+
+  <div class="alert alert-green">
+    <strong>✅ Meta realista para Concejo de Medellín 2027</strong><br>
+    Con 5.441 votos en Medellín en elecciones de Cámara (circunscripción departamental de menor movilización local), una campaña focalizada en Medellín puede duplicar ese resultado. El umbral para un curul en el Concejo oscila entre 3.500 y 6.000 votos. El candidato ya supera ese rango base — la clave está en <strong>convertir votantes esporádicos en votantes de concejo</strong> mediante presencia territorial permanente.
+  </div>
+</div>
+
+</div><!-- /shell -->
+
+<script>
+const SRCOLORS={
+  'Valle de Aburrá':'#378ADD','Oriente':'#1D9E75','Norte':'#BA7517',
+  'Occidente':'#D4537E','Suroeste':'#7F77DD','Nordeste':'#D85A30',
+  'Magdalena Medio':'#888780','Urabá':'#639922','Bajo Cauca':'#E24B4A','Otros':'#B4B2A9'
+};
+
+const SUBREG={
+  'Valle de Aburrá':['MEDELLIN','BELLO','ITAGUI','ENVIGADO','SABANETA','LA ESTRELLA','CALDAS','COPACABANA','GIRARDOTA','BARBOSA'],
+  'Oriente':['RIONEGRO','MARINILLA','LA CEJA','CARMEN DE VIBORAL','GUARNE','GUATAPE','SAN CARLOS','SAN RAFAEL','GRANADA','COCORNA','SAN LUIS','SAN FRANCISCO','RETIRO','ABEJORRAL','SONSON','ARGELIA','NARIÑO','SAN VICENTE','LA UNION','ALEJANDRIA','CONCEPCION','PEÑOL','SAN ROQUE','SANTUARIO'],
+  'Norte':['SANTA ROSA DE OSOS','ENTRERRIOS','DON MATIAS','BELMIRA','ANGOSTURA','GUADALUPE','GOMEZ PLATA','CAROLINA','SAN ANDRES','ANORI','YARUMAL','TOLEDO','VALDIVIA','ITUANGO','LIBORINA','SABANALARGA','BURITICA','OLAYA','GIRALDO','SAN JOSE DE LA MONTANA','SAN PEDRO'],
+  'Occidente':['ANTIOQUIA','SOPETRAN','EBEJICO','HELICONIA','SAN JERONIMO','ARMENIA','ANZA','CAICEDO','URRAO','FRONTINO','DABEIBA','URAMITA','CAÑASGORDAS','PEQUE'],
+  'Suroeste':['ANDES','JARDIN','JERICO','TAMESIS','VALPARAISO','PUEBLORRICO','BETANIA','CONCORDIA','SALGAR','SANTA BARBARA','VENECIA','FREDONIA','TITIRIBI','AMAGA','MONTEBELLO','CARAMANTA','BOLIVAR','LA PINTADA','TARSO','BETULIA','ANGELOPOLIS'],
+  'Nordeste':['AMALFI','CISNEROS','YOLOMBO','VEGACHI','REMEDIOS','SEGOVIA','SANTO DOMINGO'],
+  'Magdalena Medio':['PUERTO BERRIO','PUERTO NARE-LA MAGDALENA','PUERTO TRIUNFO','YONDO-CASABE','CARACOLI','MACEO'],
+  'Urabá':['APARTADO','TURBO','CHIGORODO','CAREPA','NECOCLI','SAN PEDRO DE URABA','ARBOLETES','SAN JUAN DE URABA'],
+  'Bajo Cauca':['CAUCASIA','CACERES','TARAZA','NECHI','EL BAGRE','ZARAGOZA'],
+};
+
+function getSR(m){
+  const mu=m.toUpperCase().trim();
+  for(const[sr,arr]of Object.entries(SUBREG)){if(arr.includes(mu))return sr;}
+  return 'Otros';
+}
+
+const rawData=[
+  {municipio:'ABEJORRAL',votos:4},{municipio:'ALEJANDRIA',votos:3},{municipio:'AMAGA',votos:24},
+  {municipio:'AMALFI',votos:6},{municipio:'ANDES',votos:14},{municipio:'ANGELOPOLIS',votos:5},
+  {municipio:'ANGOSTURA',votos:5},{municipio:'ANORI',votos:1},{municipio:'ANTIOQUIA',votos:22},
+  {municipio:'ANZA',votos:2},{municipio:'APARTADO',votos:85},{municipio:'ARBOLETES',votos:9},
+  {municipio:'ARGELIA',votos:5},{municipio:'ARMENIA',votos:2},{municipio:'BARBOSA',votos:47},
+  {municipio:'BELLO',votos:654},{municipio:'BELMIRA',votos:3},{municipio:'BETANIA',votos:5},
+  {municipio:'BETULIA',votos:10},{municipio:'BOLIVAR',votos:8},{municipio:'BURITICA',votos:1},
+  {municipio:'CACERES',votos:8},{municipio:'CAICEDO',votos:3},{municipio:'CALDAS',votos:111},
+  {municipio:'CARACOLI',votos:2},{municipio:'CARAMANTA',votos:4},{municipio:'CAREPA',votos:28},
+  {municipio:'CARMEN DE VIBORAL',votos:92},{municipio:'CAROLINA',votos:4},{municipio:'CAUCASIA',votos:59},
+  {municipio:'CAÑASGORDAS',votos:15},{municipio:'CHIGORODO',votos:25},{municipio:'CISNEROS',votos:8},
+  {municipio:'COCORNA',votos:11},{municipio:'CONCEPCION',votos:4},{municipio:'CONCORDIA',votos:9},
+  {municipio:'COPACABANA',votos:123},{municipio:'DABEIBA',votos:7},{municipio:'DON MATIAS',votos:18},
+  {municipio:'EBEJICO',votos:8},{municipio:'EL BAGRE',votos:25},{municipio:'ENTRERRIOS',votos:10},
+  {municipio:'ENVIGADO',votos:757},{municipio:'FREDONIA',votos:20},{municipio:'FRONTINO',votos:9},
+  {municipio:'GIRALDO',votos:2},{municipio:'GIRARDOTA',votos:114},{municipio:'GOMEZ PLATA',votos:13},
+  {municipio:'GRANADA',votos:18},{municipio:'GUADALUPE',votos:5},{municipio:'GUARNE',votos:72},
+  {municipio:'GUATAPE',votos:11},{municipio:'HELICONIA',votos:3},{municipio:'ITAGUI',votos:559},
+  {municipio:'ITUANGO',votos:7},{municipio:'JARDIN',votos:9},{municipio:'JERICO',votos:19},
+  {municipio:'LA CEJA',votos:89},{municipio:'LA ESTRELLA',votos:142},{municipio:'LA PINTADA',votos:5},
+  {municipio:'LA UNION',votos:26},{municipio:'LIBORINA',votos:8},{municipio:'MACEO',votos:3},
+  {municipio:'MARINILLA',votos:113},{municipio:'MEDELLIN',votos:5441},{municipio:'MONTEBELLO',votos:10},
+  {municipio:'NARIÑO',votos:4},{municipio:'NECHI',votos:3},{municipio:'NECOCLI',votos:17},
+  {municipio:'OLAYA',votos:2},{municipio:'PEQUE',votos:3},{municipio:'PEÑOL',votos:16},
+  {municipio:'PUEBLORRICO',votos:7},{municipio:'PUERTO BERRIO',votos:24},
+  {municipio:'PUERTO NARE-LA MAGDALENA',votos:1},{municipio:'PUERTO TRIUNFO',votos:11},
+  {municipio:'REMEDIOS',votos:7},{municipio:'RETIRO',votos:63},{municipio:'RIONEGRO',votos:283},
+  {municipio:'SABANALARGA',votos:9},{municipio:'SABANETA',votos:280},{municipio:'SALGAR',votos:7},
+  {municipio:'SAN ANDRES',votos:4},{municipio:'SAN CARLOS',votos:8},{municipio:'SAN FRANCISCO',votos:2},
+  {municipio:'SAN JERONIMO',votos:18},{municipio:'SAN JOSE DE LA MONTANA',votos:2},
+  {municipio:'SAN JUAN DE URABA',votos:5},{municipio:'SAN LUIS',votos:8},
+  {municipio:'SAN PEDRO',votos:47},{municipio:'SAN PEDRO DE URABA',votos:13},
+  {municipio:'SAN RAFAEL',votos:8},{municipio:'SAN ROQUE',votos:8},{municipio:'SAN VICENTE',votos:25},
+  {municipio:'SANTA BARBARA',votos:18},{municipio:'SANTA ROSA DE OSOS',votos:55},
+  {municipio:'SANTO DOMINGO',votos:9},{municipio:'SANTUARIO',votos:35},{municipio:'SEGOVIA',votos:8},
+  {municipio:'SONSON',votos:25},{municipio:'SOPETRAN',votos:10},{municipio:'TAMESIS',votos:11},
+  {municipio:'TARAZA',votos:5},{municipio:'TARSO',votos:2},{municipio:'TITIRIBI',votos:10},
+  {municipio:'TOLEDO',votos:6},{municipio:'TURBO',votos:49},{municipio:'URAMITA',votos:17},
+  {municipio:'URRAO',votos:22},{municipio:'VALDIVIA',votos:4},{municipio:'VALPARAISO',votos:5},
+  {municipio:'VEGACHI',votos:13},{municipio:'VENECIA',votos:7},{municipio:'YARUMAL',votos:26},
+  {municipio:'YOLOMBO',votos:17},{municipio:'YONDO-CASABE',votos:12},{municipio:'ZARAGOZA',votos:4}
+];
+
+const data=rawData.map(d=>({...d,sr:getSR(d.municipio)}));
+
+const ZCOLORS={
+  'El Poblado':'#378ADD','Laureles':'#1D9E75','La Candelaria':'#BA7517','Belén':'#7F77DD',
+  'Robledo':'#D85A30','Manrique':'#D4537E','Aranjuez':'#639922','Castilla':'#888780',
+  'Buenos Aires':'#E24B4A','Guayabal':'#B4B2A9','La América':'#EF9F27','Santa Cruz':'#5DCAA5',
+  'Popular':'#F0997B','Otros':'#AFA9EC'
+};
+
+const MED_PUESTOS=[
+  {p:'COL. MARYMOUNT',v:134,z:'El Poblado'},{p:'I.E. JUAN MARIA CESPEDES',v:94,z:'Laureles'},
+  {p:'PLAZA MAYOR CTRO EXPOS. CONVEN',v:92,z:'La Candelaria'},{p:'I.E. MATER DEI',v:92,z:'El Poblado'},
+  {p:'UNIVERSIDAD EAFIT',v:92,z:'El Poblado'},{p:'ESTADIO ATANASIO GIRARDOT',v:88,z:'Laureles'},
+  {p:'PARQUE COMERCIAL EL TESORO',v:82,z:'El Poblado'},{p:'CENTRO COMERCIAL SAN DIEGO',v:80,z:'La Candelaria'},
+  {p:'I.E. CONCEJO DE MEDELLIN',v:75,z:'La Candelaria'},{p:'COL. SAN JOSE DE LAS VEGAS',v:71,z:'El Poblado'},
+  {p:'COL. COMPAÑIA DE MARIA LA ENSEÑANZA',v:71,z:'Laureles'},{p:'I.E. INEM JOSE FELIX DE RESTREPO',v:69,z:'Belén'},
+  {p:'POLITECNICO JAIME ISAZA CADAVID',v:64,z:'Robledo'},{p:'I.E. LUCRECIO JARAMILLO VELEZ',v:59,z:'Guayabal'},
+  {p:'UNIVERSIDAD PONTIFICIA BOLIVARIANA',v:58,z:'Robledo'},{p:'LICEO SALAZAR Y HERRERA',v:58,z:'Laureles'},
+  {p:'I.E. JORGE ROBLEDO',v:54,z:'Robledo'},{p:'I.E. FATIMA NUTIBARA',v:52,z:'Belén'},
+  {p:'COLEGIO SALESIANO EL SUFRAGIO',v:50,z:'La Candelaria'},{p:'SEC.ESC. AGRUPACION COLOMBIA',v:49,z:'Manrique'},
+  {p:'INSTITUTO SAN CARLOS',v:48,z:'La América'},{p:'I.E. JOSE MARIA BERNAL',v:46,z:'Belén'},
+  {p:'COL. CALASANZ CAMPESTRE ESCOLAPIAS',v:46,z:'Robledo'},{p:'COL LA INMACULADA',v:44,z:'La Candelaria'},
+  {p:'COLEGIO PADRE MANYANET',v:43,z:'El Poblado'},{p:'I.E. LA MILAGROSA',v:43,z:'Buenos Aires'},
+  {p:'COLEGIO SAN LUCAS',v:43,z:'El Poblado'},{p:'COL AGUSTINIANO DE SAN NICOLAS',v:41,z:'Robledo'},
+  {p:'UNIVERSIDAD DE MEDELLIN',v:41,z:'Belén'},{p:'I.E. JAVIERA LONDOÑO SEVILLA',v:40,z:'Santa Cruz'},
+  {p:'I.E. PBRO ANTONIO JOSE BERNAL LONDOÑO SJ',v:39,z:'Robledo'},
+  {p:'I.E. GILBERTO ALZATE AVENDAÑO',v:39,z:'Aranjuez'},{p:'I.E. RAMON GIRALDO CEBALLOS',v:39,z:'Manrique'},
+  {p:'I.E. HORACIO MUÑOZ SUESCUN',v:38,z:'Popular'},{p:'I.E. JULIO CESAR GARCIA',v:38,z:'Aranjuez'},
+  {p:'I.E. MARIA MONTESSORI',v:38,z:'Belén'},{p:'ITM CASTILLA',v:38,z:'Castilla'},
+  {p:'I.E. CAMPO VALDES',v:37,z:'Manrique'},{p:'I.E. CRISTO REY',v:37,z:'Guayabal'},
+  {p:'SEC.ESC. JULIA AGUDELO',v:36,z:'Manrique'},{p:'I.E. REPUBLICA DE URUGUAY',v:36,z:'Belén'},
+  {p:'I.E. CEFA',v:35,z:'La Candelaria'},{p:'SEC. ESC. SANTA LUCIA',v:35,z:'Belén'},
+  {p:'I.E. MAESTRO FERNANDO BOTERO',v:34,z:'Laureles'},{p:'INSTITUTO JORGE ROBLEDO',v:34,z:'Robledo'},
+  {p:'COLEGIO BETHLEMITAS',v:34,z:'El Poblado'},{p:'INSTITUTO FERRINI - SEDE ROBLEDO',v:34,z:'Robledo'},
+  {p:'ESC. NORMAL SUPERIOR ANTIOQUENA',v:33,z:'Aranjuez'},{p:'SEC. ESC. JOSE DE SAN MARTIN',v:33,z:'Castilla'},
+  {p:'SEC.ESC. MANUEL URIBE ANGEL',v:33,z:'La América'},{p:'I.E. JAVIERA LONDOÑO',v:30,z:'Santa Cruz'},
+  {p:'I.E. HECTOR ABAD GOMEZ',v:30,z:'Otros'},{p:'I.E. KENNEDY',v:30,z:'Castilla'},
+  {p:'I.E. MONTECARLO GAVIRIA CORREA',v:30,z:'Otros'},{p:'ALCALDIA MUNICIPAL',v:30,z:'La Candelaria'},
+  {p:'I.E. JUAN DE DIOS CARVAJAL',v:30,z:'Manrique'}
+];
+
+function cap(s){return s.charAt(0).toUpperCase()+s.slice(1).toLowerCase();}
+
+// TABS
+function showTab(id){
+  document.querySelectorAll('.tab').forEach((t,i)=>{
+    t.classList.toggle('active',['antioquia','medellin','recomendaciones'][i]===id);
+  });
+  document.querySelectorAll('.pane').forEach(p=>p.classList.remove('active'));
+  document.getElementById('pane-'+id).classList.add('active');
+  if(id==='medellin'&&!window.medInit){initMed();window.medInit=true;}
+}
+
+// ANTIOQUIA
+const selSub=document.getElementById('fSub');
+const selMun=document.getElementById('fMun');
+const allSR=[...new Set(data.map(d=>d.sr))].sort();
+allSR.forEach(s=>{const o=document.createElement('option');o.value=s;o.textContent=s;selSub.appendChild(o);});
+data.slice().sort((a,b)=>a.municipio.localeCompare(b.municipio)).forEach(d=>{
+  const o=document.createElement('option');o.value=d.municipio;o.textContent=cap(d.municipio);selMun.appendChild(o);
+});
+
+let pieACh=null;
+function getF(){
+  let d=[...data];
+  const s=selSub.value,m=selMun.value,r=document.getElementById('fRango').value,o=document.getElementById('fOrden').value;
+  if(s)d=d.filter(x=>x.sr===s);
+  if(m)d=d.filter(x=>x.municipio===m);
+  if(r==='1-10')d=d.filter(x=>x.votos<=10);
+  else if(r==='11-50')d=d.filter(x=>x.votos>10&&x.votos<=50);
+  else if(r==='51-200')d=d.filter(x=>x.votos>50&&x.votos<=200);
+  else if(r==='201+')d=d.filter(x=>x.votos>200);
+  if(o==='asc')d.sort((a,b)=>a.votos-b.votos);
+  else if(o==='az')d.sort((a,b)=>a.municipio.localeCompare(b.municipio));
+  else d.sort((a,b)=>b.votos-a.votos);
+  return d;
+}
+
+function renderA(){
+  const d=getF();
+  const tot=d.reduce((s,x)=>s+x.votos,0);
+  document.getElementById('mTot').textContent=tot.toLocaleString('es-CO');
+  document.getElementById('mMuns').textContent=d.length;
+  const lid=d.slice().sort((a,b)=>b.votos-a.votos)[0];
+  document.getElementById('mLid').textContent=lid?cap(lid.municipio):'—';
+  document.getElementById('mLidV').textContent=lid?lid.votos+' votos':'';
+  document.getElementById('mProm').textContent=d.length?Math.round(tot/d.length):0;
+  const top=d.slice().sort((a,b)=>b.votos-a.votos).slice(0,10);
+  const mx=top[0]?.votos||1;
+  document.getElementById('barA').innerHTML=top.length?top.map(x=>`
+    <div class="bar-row">
+      <div class="bar-lbl" title="${x.municipio}">${cap(x.municipio)}</div>
+      <div class="bar-track"><div class="bar-fill" style="width:${Math.round(x.votos/mx*100)}%;background:${SRCOLORS[x.sr]}"></div></div>
+      <div class="bar-val">${x.votos}</div>
+    </div>`).join(''):'<div class="no-data">Sin datos</div>';
+  const bySR={};d.forEach(x=>{bySR[x.sr]=(bySR[x.sr]||0)+x.votos;});
+  const labs=Object.keys(bySR).sort((a,b)=>bySR[b]-bySR[a]),vals=labs.map(l=>bySR[l]),cols=labs.map(l=>SRCOLORS[l]||'#888');
+  if(pieACh)pieACh.destroy();
+  const ctx=document.getElementById('pieA');
+  if(labs.length){
+    pieACh=new Chart(ctx,{type:'doughnut',data:{labels:labs,datasets:[{data:vals,backgroundColor:cols,borderWidth:2,borderColor:'#F7F6F2'}]},options:{responsive:true,maintainAspectRatio:false,cutout:'58%',plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>{const t=vals.reduce((a,b)=>a+b,0);return ` ${c.label}: ${c.raw.toLocaleString('es-CO')} (${Math.round(c.raw/t*100)}%)`;}}}}}}); 
+  }
+  const totP=vals.reduce((a,b)=>a+b,0);
+  document.getElementById('legA').innerHTML=labs.map((l,i)=>`<span><span class="pie-dot" style="background:${cols[i]}"></span>${l} <strong>${Math.round(vals[i]/totP*100)}%</strong></span>`).join('');
+  const totAll=data.reduce((s,x)=>s+x.votos,0);
+  document.getElementById('tabA').innerHTML=d.length?d.map(x=>`
+    <tr>
+      <td style="font-weight:600">${cap(x.municipio)}</td>
+      <td><span class="bdg" style="background:${SRCOLORS[x.sr]}22;color:${SRCOLORS[x.sr]}">${x.sr}</span></td>
+      <td style="text-align:right;font-weight:600;font-variant-numeric:tabular-nums">${x.votos}</td>
+      <td style="text-align:right;color:var(--text3)">${(x.votos/totAll*100).toFixed(1)}%</td>
+      <td><div style="height:5px;width:${Math.round(x.votos/(top[0]?.votos||1)*100)}%;min-width:3px;border-radius:2px;background:${SRCOLORS[x.sr]}"></div></td>
+    </tr>`).join(''):'<tr><td colspan="5" class="no-data">Sin resultados</td></tr>';
+}
+
+function resetA(){
+  selSub.value='';selMun.innerHTML='<option value="">Todos</option>';
+  data.slice().sort((a,b)=>a.municipio.localeCompare(b.municipio)).forEach(d=>{
+    const o=document.createElement('option');o.value=d.municipio;o.textContent=cap(d.municipio);selMun.appendChild(o);
+  });
+  document.getElementById('fRango').value='';document.getElementById('fOrden').value='desc';renderA();
+}
+
+selSub.addEventListener('change',()=>{
+  const s=selSub.value;
+  selMun.innerHTML='<option value="">Todos</option>'+data.filter(x=>!s||x.sr===s).sort((a,b)=>a.municipio.localeCompare(b.municipio)).map(x=>`<option value="${x.municipio}">${cap(x.municipio)}</option>`).join('');
+  renderA();
+});
+selMun.addEventListener('change',renderA);
+document.getElementById('fRango').addEventListener('change',renderA);
+document.getElementById('fOrden').addEventListener('change',renderA);
+renderA();
+
+// MEDELLÍN
+function initMed(){
+  const sorted=MED_PUESTOS.slice().sort((a,b)=>b.v-a.v);
+  const top15=sorted.slice(0,15);
+  const mx=top15[0].v;
+  document.getElementById('barM').innerHTML=top15.map(x=>`
+    <div class="bar-row">
+      <div class="bar-lbl" title="${x.p}">${x.p.length>23?x.p.slice(0,23)+'…':x.p}</div>
+      <div class="bar-track"><div class="bar-fill" style="width:${Math.round(x.v/mx*100)}%;background:${ZCOLORS[x.z]||'#378ADD'}"></div></div>
+      <div class="bar-val">${x.v}</div>
+    </div>`).join('');
+  const byZ={};MED_PUESTOS.forEach(x=>{byZ[x.z]=(byZ[x.z]||0)+x.v;});
+  const labs=Object.keys(byZ).sort((a,b)=>byZ[b]-byZ[a]),vals=labs.map(l=>byZ[l]),cols=labs.map(l=>ZCOLORS[l]||'#888');
+  new Chart(document.getElementById('pieM'),{type:'doughnut',data:{labels:labs,datasets:[{data:vals,backgroundColor:cols,borderWidth:2,borderColor:'#F7F6F2'}]},options:{responsive:true,maintainAspectRatio:false,cutout:'58%',plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>{const t=vals.reduce((a,b)=>a+b,0);return ` ${c.label}: ${c.raw} (${Math.round(c.raw/t*100)}%)`;}}}}}}); 
+  const totP=vals.reduce((a,b)=>a+b,0);
+  document.getElementById('legM').innerHTML=labs.map((l,i)=>`<span><span class="pie-dot" style="background:${cols[i]}"></span>${l} <strong>${Math.round(vals[i]/totP*100)}%</strong></span>`).join('');
+  const totAll=5441;
+  document.getElementById('tabM').innerHTML=sorted.map(x=>`
+    <tr>
+      <td style="font-weight:600">${x.p.charAt(0)+x.p.slice(1).toLowerCase()}</td>
+      <td><span class="bdg" style="background:${(ZCOLORS[x.z]||'#888')}22;color:${ZCOLORS[x.z]||'#888'}">${x.z}</span></td>
+      <td style="text-align:right;font-weight:600;font-variant-numeric:tabular-nums">${x.v}</td>
+      <td style="text-align:right;color:var(--text3)">${(x.v/totAll*100).toFixed(1)}%</td>
+    </tr>`).join('');
+}
+</script>
+</body>
+</html>
